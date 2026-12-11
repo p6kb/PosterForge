@@ -26,23 +26,37 @@ PosterBoard wallpaper gallery directly on the device.
 This code deliberately avoids hooking private SpringBoard view classes. PosterBoard itself
 renders each installed descriptor, which is substantially safer across iOS 16 point releases.
 
-## Build
+## Build a rootless .deb with GitHub Actions
 
-Install current Theos and use an iOS 16 or newer SDK:
+The repository includes a GitHub Actions workflow at
+`.github/workflows/build.yml`. It builds on a macOS runner using Theos and the installed
+iPhoneOS SDK.
+
+To start a build manually:
+
+1. Open the repository's **Actions** tab.
+2. Select **Build rootless Debian package**.
+3. Select **Run workflow**, keep the `main` branch selected, and confirm **Run workflow**.
+4. Open the completed run and download the `PosterForge-rootless-<run number>` artifact.
+5. Extract the artifact ZIP; it contains the installable `.deb`.
+
+The workflow also runs on pushes to `main`. It verifies that the resulting package reports
+the rootless `iphoneos-arm64` architecture and contains rootless `/var/jb` install paths
+before uploading the artifact. It does not publish an APT repository or install anything
+onto a connected device.
+
+## Local build
+
+Install current Theos, Xcode with an iOS SDK, and the required packaging tools. Then run:
 
 ```sh
-export THEOS=/opt/theos
+export THEOS="$HOME/theos"
 make clean package FINALPACKAGE=1
 ```
 
-The package is emitted in `packages/`. To install while the phone is reachable by SSH:
-
-```sh
-make package install THEOS_DEVICE_IP=iphone.local
-```
-
-The project forces `THEOS_PACKAGE_SCHEME=rootless`. The resulting package expects the
-rootless prefix `/var/jb`.
+The package is emitted in `packages/`. The project forces
+`THEOS_PACKAGE_SCHEME=rootless`, so Theos stages files under the rootless prefix
+`/var/jb`.
 
 ## Operational notes
 
