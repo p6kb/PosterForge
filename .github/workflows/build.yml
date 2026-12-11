@@ -54,6 +54,7 @@ jobs:
           PREFIX=arm64-apple-darwin14-
           ln -sf /usr/bin/clang-14 "${BIN}/${PREFIX}clang"
           ln -sf /usr/bin/llvm-ar-14 "${BIN}/${PREFIX}ar"
+          ln -sf /usr/bin/llvm-lipo-14 "${BIN}/${PREFIX}lipo"
           ln -sf /usr/bin/llvm-strip-14 "${BIN}/${PREFIX}strip"
           # Force LLD's Mach-O driver flavor even though Theos invokes a
           # Darwin-prefixed linker filename.
