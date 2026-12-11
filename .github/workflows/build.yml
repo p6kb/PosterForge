@@ -44,7 +44,14 @@ jobs:
           ln -sf /usr/bin/clang-14 /opt/theos/toolchain/linux/iphone/bin/clang
           ln -sf /usr/bin/llvm-ar-14 /opt/theos/toolchain/linux/iphone/bin/ar
           ln -sf /usr/bin/llvm-strip-14 /opt/theos/toolchain/linux/iphone/bin/strip
-          ln -sf /usr/bin/lld-14 /opt/theos/toolchain/linux/iphone/bin/ld
+          LD64="$(command -v ld64.lld-14 || command -v ld64.lld || true)"
+          if [[ -z "$LD64" ]]; then
+            echo "::error::LLVM Mach-O linker ld64.lld was not found"
+            find /usr -type f -name 'ld64.lld*' -print || true
+            exit 1
+          fi
+          echo "Using Mach-O linker: $LD64"
+          ln -sf "$LD64" /opt/theos/toolchain/linux/iphone/bin/ld
           cp ci/clangpp_wrapper.py /opt/theos/toolchain/linux/iphone/bin/clang++
           chmod +x /opt/theos/toolchain/linux/iphone/bin/clang++
 
