@@ -59,7 +59,7 @@ jobs:
           # Darwin-prefixed linker filename.
           cat > "${BIN}/${PREFIX}ld" <<EOF
           #!/usr/bin/env bash
-          exec "$LD64" -flavor darwin "\$@"
+          exec "$LD64" -flavor darwin -platform_version ios 16.0 16.5 "\$@"
           EOF
           chmod +x "${BIN}/${PREFIX}ld"
           cp ci/clangpp_wrapper.py "${BIN}/${PREFIX}clang++"
