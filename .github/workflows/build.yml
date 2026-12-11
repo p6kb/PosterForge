@@ -55,13 +55,19 @@ jobs:
           ln -sf /usr/bin/clang-14 "${BIN}/${PREFIX}clang"
           ln -sf /usr/bin/llvm-ar-14 "${BIN}/${PREFIX}ar"
           ln -sf /usr/bin/llvm-strip-14 "${BIN}/${PREFIX}strip"
-          ln -sf "$LD64" "${BIN}/${PREFIX}ld"
+          # Theos/Clang calls this prefixed path. Preserve the ld64.lld
+          # driver name when launching it so LLD selects Mach-O, not ELF.
+          cat > "${BIN}/${PREFIX}ld" <<EOF
+          #!/usr/bin/env bash
+          exec "$LD64" -flavor darwin "\$@"
+          EOF
+          chmod +x "${BIN}/${PREFIX}ld"
           cp ci/clangpp_wrapper.py "${BIN}/${PREFIX}clang++"
           chmod +x "${BIN}/${PREFIX}clang++"
 
-          echo "Theos prefixed linker: ${BIN}/${PREFIX}ld -> $LD64"
+          echo "Theos prefixed linker wrapper: ${BIN}/${PREFIX}ld"
           test -x "${BIN}/${PREFIX}ld"
-          "${BIN}/${PREFIX}ld" --version
+          "${BIN}/${PREFIX}ld" -version
 
       - name: Download iOS 16.5 SDK
         run: |
